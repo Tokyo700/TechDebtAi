@@ -1,0 +1,7 @@
+# Mix of healthy, ageing and end-of-life technologies (as of late 2026).
+django 5.2        # LTS, supported until 2028 -> expect GREEN
+postgresql 17     # current major -> expect GREEN
+react 17          # two majors behind -> expect AMBER
+spring boot 3.3   # out of OSS support, newer majors out -> expect AMBER or RED
+python 3.8        # EOL since 2024-10 -> expect RED
+log4j 2.14        # Log4Shell (CVE-2021-44228, critical) -> expect RED
