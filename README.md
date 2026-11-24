@@ -95,7 +95,7 @@ fc.scrape(url, formats=["markdown", {"type": "json", "schema": EXTRACT_SCHEMA, "
           only_main_content=True, timeout=30000)         # -> Document.markdown / .json / .metadata
 ```
 
-Each technology gets 4 searches plus a direct `https://endoflife.date/<slug>` scrape. Pages are picked round-robin across release, GitHub, EOL and security sources. They are capped by `MAX_PAGES_PER_TECH` (default 4) and cached per run. A rate limit gets one backoff retry. Timeouts, empty or 4xx pages and other errors are recorded per technology and never stop the run. `fc.extract()` is not used because the SDK marks it deprecated. Set `FIRECRAWL_JSON_EXTRACT=false` to save credits: the app then uses markdown only and finds CVEs with a regex.
+Each technology gets 4 searches plus a direct `https://endoflife.date/<slug>` scrape. Pages are picked one per kind first (endoflife.date, release notes, GitHub releases, security advisories); if a page fails, the next result of the same kind replaces it. Leftover budget is filled round-robin. Pages are capped by `MAX_PAGES_PER_TECH` (default 4) and cached per run. A rate limit gets one backoff retry. Timeouts, empty or 4xx pages and other errors are recorded per technology and never stop the run. `fc.extract()` is not used because the SDK marks it deprecated. On endoflife.date pages the EOL date is read straight from the release table's security-support column, not from the extraction model, and extracted CVE IDs are kept only if they appear on the page. Set `FIRECRAWL_JSON_EXTRACT=false` to save credits: the app then uses markdown only and finds CVEs with a regex.
 
 ### Memento: what was assumed
 
