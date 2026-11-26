@@ -104,3 +104,12 @@ def test_diff_no_change_and_resolved():
     old = _assess(healthy(cves=[("CVE-2024-1", "high")]))
     d = compute_diff(old, b)
     assert not d.flag_changed and d.resolved_risks == ["CVE-2024-1 (high)"]
+
+
+def test_diff_failed_recheck_is_not_resolved():
+    old = _assess(eol(cves=[("CVE-2020-15801", "critical")]))
+    d = compute_diff(old, _assess(findings(pages=False), days=90))
+    assert d.flag_changed and d.new_flag is Flag.UNKNOWN
+    assert d.resolved_risks == [] and d.new_risks == []
+    assert d.summary == "could not be re-checked (insufficient data); last known: RED on 2026-08-01"
+    assert "resolved" not in d.summary

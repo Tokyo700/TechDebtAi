@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from techdebt_ai.schemas import Assessment, AssessmentDiff
+from techdebt_ai.schemas import Assessment, AssessmentDiff, Flag
 
 
 def _risks(a: Assessment) -> dict[str, str]:
@@ -18,11 +18,20 @@ def compute_diff(previous: Assessment | None, new: Assessment) -> AssessmentDiff
             tech_key=new.tech_key, name=new.name, previous_flag=None, new_flag=new.flag,
             summary=f"first review: {new.flag.value}",
         )
+    changed = previous.flag != new.flag
+    since = previous.assessed_at.date().isoformat()
+
+    # No evidence this time means nothing was re-checked, so the old risks are not "resolved".
+    if new.flag is Flag.UNKNOWN and changed:
+        return AssessmentDiff(
+            tech_key=new.tech_key, name=new.name, previous_flag=previous.flag, new_flag=new.flag,
+            previous_assessed_at=previous.assessed_at, flag_changed=True,
+            summary=f"could not be re-checked (insufficient data); last known: {previous.flag.value} on {since}",
+        )
+
     old_r, new_r = _risks(previous), _risks(new)
     added = [new_r[k] for k in new_r if k not in old_r]
     resolved = [old_r[k] for k in old_r if k not in new_r]
-    changed = previous.flag != new.flag
-    since = previous.assessed_at.date().isoformat()
 
     if changed:
         summary = f"was {previous.flag.value}, now {new.flag.value}"
